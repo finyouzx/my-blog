@@ -1,112 +1,205 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import PostList from '../../components/PostList.astro';
+import { SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const years = [...new Set(posts.map((post) => post.data.pubDate.getFullYear()))].sort(
+	(a, b) => b - a,
+);
+const yearStats = years.map((year) => ({
+	year,
+	count: posts.filter((post) => post.data.pubDate.getFullYear() === year).length,
+}));
+const currentYear = new Date().getFullYear();
+const defaultYear = years.includes(currentYear) ? String(currentYear) : 'all';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title="文章"
+			description={`${SITE_TITLE}的全部文章，共 ${posts.length} 篇。`}
+		/>
 		<style>
-			main {
-				width: 960px;
+			.page-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1rem;
+				margin-bottom: 1.6rem;
 			}
-			ul {
+
+			.page-head h1 {
+				margin: 0;
+				font-size: clamp(1.9rem, 5vw, 2.4rem);
+				letter-spacing: -0.02em;
+			}
+
+			.page-head .count {
+				margin: 0;
+				color: var(--faint);
+				font-size: 0.84rem;
+				white-space: nowrap;
+			}
+
+			.year-filter {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
+				gap: 0.45rem;
+				margin: 0 0 1.5rem;
 			}
-			ul li {
-				width: calc(50% - 1rem);
+
+			.year-filter button {
+				display: inline-flex;
+				align-items: baseline;
+				gap: 0.35rem;
+				padding: 0.35rem 0.8rem;
+				color: var(--muted);
+				font-family: inherit;
+				font-size: 0.8rem;
+				line-height: 1.5;
+				background: transparent;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				cursor: pointer;
+				transition:
+					color 0.2s ease,
+					border-color 0.2s ease,
+					background-color 0.2s ease;
 			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
+
+			.year-filter button:hover {
+				color: var(--text);
+				border-color: var(--muted);
 			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
+
+			.year-filter button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
 			}
-			ul li:first-child img {
-				width: 100%;
+
+			.year-filter button.active {
+				color: var(--accent);
+				font-weight: 600;
+				background: var(--accent-soft);
+				border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
+
+			.year-filter button span {
+				color: var(--faint);
+				font-size: 0.72rem;
+				font-weight: 400;
 			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
+
+			.year-filter button.active span {
+				color: var(--accent);
+				opacity: 0.75;
 			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
+
+			.empty {
+				color: var(--muted);
 			}
 		</style>
 	</head>
+
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
+			<header class="page-head">
+				<h1>文章</h1>
+				<p class="count" id="post-count">共 {posts.length} 篇</p>
+			</header>
+
+			{
+				posts.length > 0 && (
+					<nav class="year-filter" aria-label="按年份筛选文章">
+						<button
+							type="button"
+							data-year="all"
+							class:list={[{ active: defaultYear === 'all' }]}
+							aria-pressed={defaultYear === 'all'}
+						>
+							全部<span>{posts.length}</span>
+						</button>
+						{yearStats.map(({ year, count }) => (
+							<button
+								type="button"
+								data-year={String(year)}
+								class:list={[{ active: defaultYear === String(year) }]}
+								aria-pressed={defaultYear === String(year)}
+							>
+								{year}
+								<span>{count}</span>
+							</button>
+						))}
+					</nav>
+				)
+			}
+
+			{posts.length > 0 ? <PostList posts={posts} /> : <p class="empty">还没有文章。</p>}
 		</main>
 		<Footer />
+
+		<script is:inline>
+			(() => {
+				const buttons = Array.from(document.querySelectorAll('.year-filter button'));
+				const items = Array.from(document.querySelectorAll('.post-list li[data-year]'));
+				const count = document.getElementById('post-count');
+				if (buttons.length === 0 || items.length === 0) return;
+
+				const setYear = (year, updateUrl = false) => {
+					let visible = 0;
+					for (const item of items) {
+						const show = year === 'all' || item.dataset.year === year;
+						item.hidden = !show;
+						if (show) visible += 1;
+					}
+
+					for (const button of buttons) {
+						const isActive = button.dataset.year === year;
+						button.classList.toggle('active', isActive);
+						button.setAttribute('aria-pressed', String(isActive));
+					}
+
+					if (count) {
+						count.textContent =
+							year === 'all' ? `共 ${visible} 篇` : `${year} 年 · ${visible} 篇`;
+					}
+
+					if (updateUrl) {
+						const url = new URL(window.location.href);
+						if (year === 'all') {
+							url.searchParams.delete('year');
+						} else {
+							url.searchParams.set('year', year);
+						}
+						window.history.replaceState(null, '', url);
+					}
+				};
+
+				for (const button of buttons) {
+					button.addEventListener('click', () => setYear(button.dataset.year, true));
+				}
+
+				const params = new URLSearchParams(window.location.search);
+				const requested = params.get('year');
+				const fallback =
+					buttons.find(
+						(button) => button.dataset.year === String(new Date().getFullYear()),
+					)?.dataset.year || 'all';
+				const initial = buttons.some((button) => button.dataset.year === requested)
+					? requested
+					: fallback;
+				setYear(initial);
+			})();
+		</script>
 	</body>
 </html>

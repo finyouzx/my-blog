@@ -1,5 +1,3 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
-
-export const SITE_TITLE = 'Astro Blog';
-export const SITE_DESCRIPTION = 'Welcome to my website!';
+// 站点全局信息，改这里即可。
+export const SITE_TITLE = '小胖的博客';
+export const SITE_DESCRIPTION = '记录技术、阅读和生活里的一些片段。';

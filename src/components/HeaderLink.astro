@@ -4,21 +4,45 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'a'>;
 
 const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pathname = Astro.url.pathname.slice(base.length) || '/';
+const isActive =
+	href === '/'
+		? pathname === '/'
+		: pathname === href || pathname.startsWith(href) || pathname === href.replace(/\/$/, '');
 ---
 
 <a href={href} class:list={[className, { active: isActive }]} {...props}>
 	<slot />
 </a>
+
 <style>
 	a {
 		display: inline-block;
+		padding: 0.4em 0.65em;
+		font-size: 0.9rem;
+		color: var(--muted);
 		text-decoration: none;
+		border-radius: 6px;
+		transition:
+			color 0.2s ease,
+			background-color 0.2s ease;
 	}
+
+	a:hover {
+		color: var(--text);
+		background: var(--accent-soft);
+	}
+
 	a.active {
-		font-weight: bolder;
-		text-decoration: underline;
+		color: var(--accent);
+		font-weight: 600;
+	}
+
+	@media (max-width: 640px) {
+		a {
+			padding: 0.4em 0.5em;
+			font-size: 0.85rem;
+		}
 	}
 </style>

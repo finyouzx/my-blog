@@ -5,80 +5,197 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import TableOfContents from '../components/TableOfContents.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Heading = {
+	depth: number;
+	slug: string;
+	text: string;
+};
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+type Props = CollectionEntry<'blog'>['data'] & {
+	headings?: Heading[];
+};
+
+const { title, description, pubDate, updatedDate, heroImage, headings = [] } = Astro.props;
+const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const showToc = tocHeadings.length >= 2;
 ---
 
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title} description={description} image={heroImage} />
 		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
+			.post-layout {
+				width: min(680px, 100% - 3rem);
 				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+				padding: 3.5rem 0 5rem;
 			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
+
+			.post-layout.with-toc {
+				display: grid;
+				grid-template-columns: minmax(0, 680px) 200px;
+				gap: 4rem;
+				align-items: start;
+				justify-content: center;
+				width: min(1000px, 100% - 3rem);
 			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
+
+			.post {
+				min-width: 0;
 			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
+
+			.post-head {
+				margin-bottom: 2.2rem;
 			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
+
+			.post-head .date {
+				margin: 0 0 0.9rem;
+				color: var(--faint);
+				font-size: 0.8rem;
+				letter-spacing: 0.06em;
 			}
-			.last-updated-on {
-				font-style: italic;
+
+			.post-head h1 {
+				margin: 0 0 0.9rem;
+				font-size: clamp(1.85rem, 5.5vw, 2.55rem);
+				letter-spacing: -0.02em;
+				line-height: 1.25;
+			}
+
+			.post-head .desc {
+				margin: 0;
+				color: var(--muted);
+				font-size: 1rem;
+				line-height: 1.7;
+			}
+
+			.post-head .updated {
+				margin: 0.6rem 0 0;
+				color: var(--faint);
+				font-size: 0.78rem;
+			}
+
+			.hero {
+				margin: 0 0 2rem;
+			}
+
+			.hero img {
+				display: block;
+				width: 100%;
+				border-radius: var(--radius);
+			}
+
+			.post-foot {
+				margin-top: 3.5rem;
+				padding-top: 1.4rem;
+				border-top: 1px solid var(--line);
+			}
+
+			.post-foot a {
+				color: var(--muted);
+				font-size: 0.88rem;
+				text-decoration: none;
+			}
+
+			.post-foot a:hover {
+				color: var(--accent);
+			}
+
+			@media (max-width: 1099px) {
+				.post-layout.with-toc {
+					display: block;
+					width: min(680px, 100% - 3rem);
+				}
+			}
+
+			@media (max-width: 640px) {
+				.post-layout,
+				.post-layout.with-toc {
+					width: calc(100% - 2.5rem);
+					padding-top: 2.5rem;
+				}
 			}
 		</style>
 	</head>
 
 	<body>
 		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
-						<h1>{title}</h1>
-						<hr />
+		<main class:list={['post-layout', { 'with-toc': showToc }]}>
+			<article class="post">
+				<header class="post-head">
+					<p class="date"><FormattedDate date={pubDate} /></p>
+					<h1>{title}</h1>
+					{description && <p class="desc">{description}</p>}
+					{updatedDate && (
+						<p class="updated">
+							更新于 <FormattedDate date={updatedDate} />
+						</p>
+					)}
+				</header>
+
+				{showToc && <TableOfContents headings={tocHeadings} variant="inline" />}
+
+				{heroImage && (
+					<div class="hero">
+						<Image width={1020} height={510} src={heroImage} alt="" />
 					</div>
+				)}
+
+				<div class="prose">
 					<slot />
 				</div>
+
+				<div class="post-foot">
+					<a href="/blog/">← 返回文章列表</a>
+				</div>
 			</article>
+
+			{showToc && <TableOfContents headings={tocHeadings} />}
 		</main>
 		<Footer />
+
+		<script is:inline>
+			(() => {
+				const links = Array.from(document.querySelectorAll('a[data-toc-link]'));
+				const headings = Array.from(
+					document.querySelectorAll('.prose h2[id], .prose h3[id]'),
+				);
+				if (links.length === 0 || headings.length === 0) return;
+
+				let frame = 0;
+
+				const update = () => {
+					frame = 0;
+					let current = headings[0];
+					for (const heading of headings) {
+						if (heading.getBoundingClientRect().top <= 120) {
+							current = heading;
+						} else {
+							break;
+						}
+					}
+					const hash = '#' + current.id;
+					for (const link of links) {
+						link.classList.toggle('active', link.getAttribute('href') === hash);
+					}
+				};
+
+				const onScroll = () => {
+					if (!frame) frame = requestAnimationFrame(update);
+				};
+
+				document.addEventListener('scroll', onScroll, { passive: true });
+				window.addEventListener('resize', onScroll);
+				update();
+
+				document.querySelectorAll('.toc-inline a').forEach((link) => {
+					link.addEventListener('click', () => {
+						link.closest('details')?.removeAttribute('open');
+					});
+				});
+			})();
+		</script>
 	</body>
 </html>

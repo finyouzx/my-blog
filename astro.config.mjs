@@ -9,7 +9,19 @@ import vue from '@astrojs/vue';
 // https://astro.build/config
 export default defineConfig({
     site: 'https://example.com',
+    devToolbar: {
+        enabled: false,
+    },
     integrations: [mdx(), sitemap(), vue()],
+    markdown: {
+        shikiConfig: {
+            themes: {
+                light: 'github-light',
+                dark: 'github-dark',
+            },
+            wrap: true,
+        },
+    },
     fonts: [
         {
             provider: fontProviders.local(),
