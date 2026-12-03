@@ -17,4 +17,20 @@ const blog = defineCollection({
 		}),
 });
 
-export const collections = { blog };
+const knowledge = defineCollection({
+	// Knowledge base docs live in `src/content/knowledge/`.
+	// Nested folders are fine; `category` decides how the index groups them.
+	loader: glob({ base: './src/content/knowledge', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		category: z.string().default('未分类'),
+		// Smaller order shows first inside a category.
+		order: z.number().default(0),
+		pubDate: z.coerce.date().optional(),
+		updatedDate: z.coerce.date().optional(),
+		draft: z.boolean().default(false),
+	}),
+});
+
+export const collections = { blog, knowledge };

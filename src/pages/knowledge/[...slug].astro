@@ -1,0 +1,31 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import KnowledgeArticle from '../../layouts/KnowledgeArticle.astro';
+import { getKnowledgeGroups, type KnowledgeGroup } from '../../lib/knowledge';
+
+export async function getStaticPaths() {
+	const [docs, sidebarGroups] = await Promise.all([
+		getCollection('knowledge'),
+		getKnowledgeGroups(),
+	]);
+
+	return docs
+		.filter((doc) => !doc.data.draft)
+		.map((doc) => ({
+			params: { slug: doc.id },
+			props: { doc, sidebarGroups },
+		}));
+}
+
+type Props = {
+	doc: CollectionEntry<'knowledge'>;
+	sidebarGroups: KnowledgeGroup[];
+};
+
+const { doc, sidebarGroups } = Astro.props;
+const { Content, headings } = await render(doc);
+---
+
+<KnowledgeArticle {...doc.data} headings={headings} sidebarGroups={sidebarGroups} currentId={doc.id}>
+	<Content />
+</KnowledgeArticle>

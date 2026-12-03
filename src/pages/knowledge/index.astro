@@ -1,0 +1,336 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
+import { SITE_TITLE } from '../../consts';
+import { getKnowledgeGroups } from '../../lib/knowledge';
+
+const groups = await getKnowledgeGroups();
+const total = groups.reduce((sum, group) => sum + group.docs.length, 0);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title="知识库"
+			description={`${SITE_TITLE}的知识库，整理技术笔记、工具用法和常见问题，共 ${total} 篇。`}
+		/>
+		<style>
+			.kb-layout {
+				display: grid;
+				grid-template-columns: 200px minmax(0, 1fr);
+				gap: 3rem;
+				align-items: start;
+				justify-content: center;
+				width: min(1000px, 100% - 3rem);
+				margin: 0 auto;
+				padding: 3.5rem 0 5rem;
+			}
+
+			.kb-side {
+				position: sticky;
+				top: 84px;
+				max-height: calc(100vh - 110px);
+				overflow-y: auto;
+				padding-right: 0.4rem;
+			}
+
+			.kb-side summary {
+				display: none;
+			}
+
+			.page-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1rem;
+				margin-bottom: 1rem;
+			}
+
+			.page-head h1 {
+				margin: 0;
+				font-size: clamp(1.9rem, 5vw, 2.4rem);
+				letter-spacing: -0.02em;
+			}
+
+			.page-head .count {
+				margin: 0;
+				color: var(--faint);
+				font-size: 0.84rem;
+				white-space: nowrap;
+			}
+
+			.lede {
+				max-width: 34rem;
+				margin: 0 0 1.8rem;
+				color: var(--muted);
+				font-size: 0.95rem;
+				line-height: 1.8;
+			}
+
+			.search {
+				display: flex;
+				gap: 0.6rem;
+				margin: 0 0 2.4rem;
+			}
+
+			.search input {
+				flex: 1;
+				min-width: 0;
+				padding: 0.6rem 0.9rem;
+				color: var(--text);
+				font-family: inherit;
+				font-size: 0.9rem;
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				outline: none;
+				transition:
+					border-color 0.2s ease,
+					box-shadow 0.2s ease;
+			}
+
+			.search input::placeholder {
+				color: var(--faint);
+			}
+
+			.search input:focus {
+				border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+				box-shadow: 0 0 0 3px var(--accent-soft);
+			}
+
+			.group + .group {
+				margin-top: 2.4rem;
+			}
+
+			.group h2 {
+				display: flex;
+				align-items: baseline;
+				gap: 0.5rem;
+				margin: 0 0 0.7rem;
+				font-size: 0.8rem;
+				font-weight: 600;
+				letter-spacing: 0.14em;
+				color: var(--faint);
+				text-transform: uppercase;
+			}
+
+			.group h2 span {
+				font-size: 0.72rem;
+				font-weight: 400;
+				letter-spacing: 0;
+				text-transform: none;
+			}
+
+			.doc-list {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+				border-top: 1px solid var(--line);
+			}
+
+			.doc-list li {
+				border-bottom: 1px solid var(--line);
+			}
+
+			.doc-list a {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				align-items: baseline;
+				gap: 0.15rem 1.25rem;
+				padding: 1rem 0.25rem;
+				color: var(--text);
+				text-decoration: none;
+				transition: background-color 0.2s ease;
+			}
+
+			.doc-list a:hover {
+				background: var(--accent-soft);
+			}
+
+			.doc-title {
+				font-weight: 600;
+				line-height: 1.45;
+				transition: color 0.2s ease;
+			}
+
+			.doc-list a:hover .doc-title {
+				color: var(--accent);
+			}
+
+			.doc-desc {
+				grid-column: 1 / -1;
+				overflow: hidden;
+				color: var(--muted);
+				font-size: 0.88rem;
+				line-height: 1.55;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.doc-date {
+				color: var(--faint);
+				font-size: 0.75rem;
+				white-space: nowrap;
+			}
+
+			.empty {
+				margin: 0;
+				color: var(--muted);
+			}
+
+			[hidden] {
+				display: none !important;
+			}
+
+			@media (max-width: 900px) {
+				.kb-layout {
+					display: block;
+					width: calc(100% - 2.5rem);
+					padding-top: 2rem;
+				}
+
+				.kb-side {
+					position: static;
+					max-height: none;
+					margin-bottom: 2rem;
+					padding: 0.7rem 0.9rem;
+					overflow: visible;
+					background: var(--surface);
+					border: 1px solid var(--line);
+					border-radius: var(--radius);
+				}
+
+				.kb-side details > summary {
+					display: block;
+					color: var(--muted);
+					font-size: 0.84rem;
+					cursor: pointer;
+					list-style-position: inside;
+				}
+
+				.kb-side details[open] > summary {
+					margin-bottom: 0.9rem;
+				}
+			}
+
+			@media (max-width: 560px) {
+				.doc-desc {
+					white-space: normal;
+					display: -webkit-box;
+					-webkit-line-clamp: 2;
+					-webkit-box-orient: vertical;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<Header />
+		<main class="kb-layout">
+			<aside class="kb-side">
+				<details open>
+					<summary>知识库目录</summary>
+					<KnowledgeSidebar groups={groups} />
+				</details>
+			</aside>
+
+			<div class="kb-main">
+				<header class="page-head">
+					<h1>知识库</h1>
+					<p class="count" id="doc-count">共 {total} 篇</p>
+				</header>
+
+				<p class="lede">
+					技术笔记、工具用法和踩坑记录。按主题分组，想到什么补什么。
+				</p>
+
+				<div class="search">
+					<input
+						id="doc-search"
+						type="search"
+						placeholder="搜索标题或描述…"
+						aria-label="搜索知识库"
+						autocomplete="off"
+					/>
+				</div>
+
+				{
+					groups.map((group) => (
+						<section class="group" data-group>
+							<h2>
+								{group.category}
+								<span>{group.docs.length} 篇</span>
+							</h2>
+							<ul class="doc-list">
+								{group.docs.map((doc) => {
+									const date = doc.data.updatedDate ?? doc.data.pubDate;
+									return (
+										<li
+											data-search={`${doc.data.title} ${doc.data.description} ${doc.data.category}`.toLowerCase()}
+										>
+											<a href={`/knowledge/${doc.id}/`}>
+												<span class="doc-title">{doc.data.title}</span>
+												{date && (
+													<span class="doc-date">
+														<FormattedDate date={date} />
+													</span>
+												)}
+												<span class="doc-desc">{doc.data.description}</span>
+											</a>
+										</li>
+									);
+								})}
+							</ul>
+						</section>
+					))
+				}
+
+				<p class="empty" id="doc-empty" hidden>没有匹配的内容，换个关键词试试。</p>
+			</div>
+		</main>
+		<Footer />
+
+		<script is:inline>
+			(() => {
+				const input = document.getElementById('doc-search');
+				const count = document.getElementById('doc-count');
+				const empty = document.getElementById('doc-empty');
+				const groups = Array.from(document.querySelectorAll('[data-group]'));
+				if (!input || groups.length === 0) return;
+
+				const items = Array.from(document.querySelectorAll('.doc-list li'));
+				const total = items.length;
+
+				const apply = () => {
+					const query = input.value.trim().toLowerCase();
+					let visible = 0;
+
+					for (const item of items) {
+						const show = !query || item.dataset.search.includes(query);
+						item.hidden = !show;
+						if (show) visible += 1;
+					}
+
+					for (const group of groups) {
+						const hasVisible = Array.from(
+							group.querySelectorAll('.doc-list li'),
+						).some((item) => !item.hidden);
+						group.hidden = !hasVisible;
+					}
+
+					if (count) {
+						count.textContent = query ? `匹配 ${visible} / ${total} 篇` : `共 ${total} 篇`;
+					}
+					if (empty) empty.hidden = visible !== 0;
+				};
+
+				input.addEventListener('input', apply);
+				apply();
+			})();
+		</script>
+	</body>
+</html>
