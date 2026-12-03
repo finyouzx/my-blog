@@ -8,8 +8,7 @@ import vue from '@astrojs/vue';
 
 // https://astro.build/config
 export default defineConfig({
-    site: ' https://finyouzx.github.io',
-    base: '/my-blog',
+    site: ' https://finyou.top',
     devToolbar: {
         enabled: false,
     },
