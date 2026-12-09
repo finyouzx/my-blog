@@ -10,7 +10,7 @@ pubDate: '2026-12-04'
 
 ``使用npm 安装``
 ```bash
-npm i annimate.css
+npm i animate.css
 ```
 
 ``配置annimate.css``
