@@ -56,3 +56,41 @@ if (canvas.getContext){
 
 ## 三、绘制形状
 
+### 3.1 
+
+### 3.2 矩形
+
+canvast 提供了三种方法绘制矩形：
+
+1. fillRect(x,y,width,height): 填充一个矩形
+
+2. strokeRect(x,y,width,height) : 绘制一个边框矩形
+
+3. clearRect(x,y,width,height) : 清除指定的矩形区域，然后这块区域会变的完全透明
+
+==相同点==
+- x,y 是canvas中的x轴和y轴
+- width 是矩形的宽度
+- height 是矩形的高度
+
+```html
+<body>
+    <canvas id="tutorial" width="300" height="300"></canvas>
+    <script type="text/javascript">
+        function draw() {
+            var canvas = document.getElementById('tutorial');
+            if (!canvas.getContext) return;
+            var ctx = canvas.getContext("2d");
+
+            //绘制矩形
+            ctx.fillRect(200, 200, 100, 100);
+
+            ctx.fillRect(100, 100, 100, 100);
+
+            ctx.strokeRect(0, 0, 100, 100)
+
+        }
+        draw();
+    </script>
+</body>
+```
