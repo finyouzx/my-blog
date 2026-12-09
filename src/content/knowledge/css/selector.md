@@ -1,3 +1,11 @@
+---
+title: 'css选择器'
+description: 'css使用的选择器'
+category: 'css'
+order: 1
+pubDate: '2026-12-03'
+---
+
 ## 一、基本选择器
 
 - 通配符选择器

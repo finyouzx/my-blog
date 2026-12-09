@@ -1,3 +1,11 @@
+---
+title: '锚点实现了点击导航平滑滚动到页面指定位置的三种方法'
+description: '锚点实现了点击导航平滑滚动到页面指定位置的三种方法'
+category: 'javascript'
+order: 1
+pubDate: '2026-4-03'
+---
+
 ##  一、使用CSS的 scroll-behavior: smooth 属性
 > 在 <html> 标签上设置了 scroll-behavior: smooth，所有带有 # 的锚点链接（如导航菜单、返回顶部按钮）都会自动带有平滑过渡效果，无需额外代码。
 

@@ -1,3 +1,11 @@
+---
+title: '限制国外ip访问网站'
+description: '限制国外ip访问部署网站'
+category: 'nginx'
+order: 1
+pubDate: '2026-11-03'
+---
+
 ## 1.安装带GeoIP模块的Nginx
 
 ```bash
